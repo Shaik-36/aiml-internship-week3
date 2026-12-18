@@ -1,0 +1,23 @@
+# A key must never reach a commit. This file is the safety net, not the plan.
+.env
+.env.*
+*.key
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# The trained model is a build output, not source. Anyone can rebuild it
+# with python ml/train.py, and a binary in git makes every diff unreadable.
+# ml/metrics.json IS committed on purpose, so changes to the score show up
+# in the pull request where a human can see them.
+ml/model.joblib
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
