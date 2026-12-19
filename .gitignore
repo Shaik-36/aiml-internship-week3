@@ -21,3 +21,6 @@ ml/model.joblib
 Thumbs.db
 .vscode/
 .idea/
+
+# Prediction logs
+backend/predictions.jsonl

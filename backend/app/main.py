@@ -18,6 +18,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 
 from .schemas import Customer, Prediction
+from .prediction_logger import log_prediction
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -85,9 +86,17 @@ def predict(customer: Customer):
 
     row = pd.DataFrame([customer.model_dump()])
     probability = float(state["model"].predict_proba(row)[0][1])
+    churn_prediction = probability >= THRESHOLD
+
+    log_prediction(
+        customer=customer.model_dump(),
+        probability=probability,
+        threshold=THRESHOLD,
+        churn=churn_prediction,
+    )
 
     return {
-        "churn": probability >= THRESHOLD,
+        "churn": churn_prediction,
         "probability": round(probability, 4),
         "threshold": THRESHOLD,
         "band": band(probability),
