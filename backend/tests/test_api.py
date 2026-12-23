@@ -1,5 +1,26 @@
+import json
 from tests.conftest import needs_model
+from app import prediction_logger
 
+@needs_model
+def test_prediction_is_logged(client, a_customer, tmp_path, monkeypatch):
+    # Use a temporary file so the test doesn't affect the real log.
+    log_file = tmp_path / "predictions.jsonl"
+    monkeypatch.setattr(prediction_logger, "LOG_PATH", log_file)
+
+    response = client.post("/api/predict", json=a_customer)
+
+    assert response.status_code == 200
+    assert log_file.exists()
+
+    # Read the prediction that was saved.
+    record = json.loads(log_file.read_text(encoding="utf-8"))
+
+    assert record["inputs"] == a_customer
+    assert 0.0 <= record["probability"] <= 1.0
+    assert record["threshold"] == response.json()["threshold"]
+    assert record["churn"] == response.json()["churn"]
+    assert "timestamp" in record
 
 def test_health_answers(client):
     body = client.get("/api/health").json()

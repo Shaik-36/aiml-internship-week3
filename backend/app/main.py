@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 MODEL_PATH = ROOT / "ml" / "model.joblib"
 
+
 # Where to draw the line between "leave them alone" and "call them".
 # 0.5 is a default, not a decision. See docs/choosing-a-threshold.md.
 THRESHOLD = float(os.environ.get("CHURN_THRESHOLD", "0.5"))
