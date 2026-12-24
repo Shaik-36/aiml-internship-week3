@@ -1,4 +1,10 @@
 """Record model predictions for future monitoring."""
+# PRIVACY NOTE:
+# This prototype logs all model input features, including demographic
+# information, to a local JSONL file. Production deployment must use
+# data minimisation, pseudonymous customer identifiers, restricted
+# access and a defined retention/deletion policy.
+# See docs/monitoring-plan.md.
 
 import json
 from datetime import datetime, timezone
@@ -25,7 +31,11 @@ def log_prediction(
         "churn": churn,
     }
 
-    LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-    with LOG_PATH.open("a", encoding="utf-8") as file:
-        file.write(json.dumps(record) + "\n")
+        with LOG_PATH.open("a", encoding="utf-8") as file:
+            file.write(json.dumps(record) + "\n")
+
+    except Exception as exc:
+        print(f"Prediction logging failed: {exc}")

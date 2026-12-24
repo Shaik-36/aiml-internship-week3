@@ -85,12 +85,14 @@ def predict(customer: Customer):
             status_code=503,
             detail="No model is loaded. Run python ml/train.py, then restart.")
 
-    row = pd.DataFrame([customer.model_dump()])
+    customer_data = customer.model_dump()
+
+    row = pd.DataFrame([customer_data])
     probability = float(state["model"].predict_proba(row)[0][1])
     churn_prediction = probability >= THRESHOLD
 
     log_prediction(
-        customer=customer.model_dump(),
+        customer=customer_data,
         probability=probability,
         threshold=THRESHOLD,
         churn=churn_prediction,
