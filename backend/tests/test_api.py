@@ -1,12 +1,12 @@
 import json
 from tests.conftest import needs_model
-from app import main
+from app import prediction_logger
 
 @needs_model
 def test_prediction_is_logged(client, a_customer, tmp_path, monkeypatch):
     # Use a temporary file so the test doesn't affect the real log.
-    log_file = tmp_path / "prediction_log.jsonl"
-    monkeypatch.setattr(main, "PREDICTION_LOG", log_file)
+    log_file = tmp_path / "predictions.jsonl"
+    monkeypatch.setattr(prediction_logger, "LOG_PATH", log_file)
 
     response = client.post("/api/predict", json=a_customer)
 
@@ -19,7 +19,7 @@ def test_prediction_is_logged(client, a_customer, tmp_path, monkeypatch):
     assert record["inputs"] == a_customer
     assert 0.0 <= record["probability"] <= 1.0
     assert record["threshold"] == response.json()["threshold"]
-    assert record["predicted_churn"] == response.json()["churn"]
+    assert record["churn"] == response.json()["churn"]
     assert "timestamp" in record
 
 def test_health_answers(client):
@@ -73,3 +73,20 @@ def test_a_negative_tenure_is_refused(client, a_customer):
 def test_text_where_a_number_belongs_is_refused(client, a_customer):
     bad = dict(a_customer, MonthlyCharges="quite a lot")
     assert client.post("/api/predict", json=bad).status_code == 422
+
+    
+@needs_model
+def test_prediction_succeeds_when_logging_fails(
+    client, a_customer, tmp_path, monkeypatch
+):
+    # Create a directory where the log file is expected.
+    log_path = tmp_path / "predictions.jsonl"
+    log_path.mkdir()
+
+    monkeypatch.setattr(prediction_logger, "LOG_PATH", log_path)
+
+    response = client.post("/api/predict", json=a_customer)
+
+    # Prediction should still succeed even when logging fails.
+    assert response.status_code == 200
+    assert isinstance(response.json()["churn"], bool)

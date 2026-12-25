@@ -9,8 +9,6 @@ slower, which is the sort of thing nobody notices until there is traffic.
 """
 import os
 import sys
-import json
-from datetime import datetime, timezone
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -20,32 +18,18 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 
 from .schemas import Customer, Prediction
+from .prediction_logger import log_prediction
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 MODEL_PATH = ROOT / "ml" / "model.joblib"
-PREDICTION_LOG = ROOT / "backend" / "prediction_log.jsonl"
+
 
 # Where to draw the line between "leave them alone" and "call them".
 # 0.5 is a default, not a decision. See docs/choosing-a-threshold.md.
 THRESHOLD = float(os.environ.get("CHURN_THRESHOLD", "0.5"))
 
 state: dict = {"model": None}
-
-def log_prediction(customer: Customer, probability: float):
-    """Save each prediction so it can be monitored later."""
-    record = {
-        "timestamp": datetime.now(timezone.utc).isoformat(),
-        "inputs": customer.model_dump(),
-        "probability": probability,
-        "threshold": THRESHOLD,
-        "predicted_churn": probability >= THRESHOLD,
-    }
-
-    PREDICTION_LOG.parent.mkdir(parents=True, exist_ok=True)
-
-    with PREDICTION_LOG.open("a", encoding="utf-8") as file:
-        file.write(json.dumps(record) + "\n")
 
 
 @asynccontextmanager
@@ -101,13 +85,21 @@ def predict(customer: Customer):
             status_code=503,
             detail="No model is loaded. Run python ml/train.py, then restart.")
 
-    row = pd.DataFrame([customer.model_dump()])
+    customer_data = customer.model_dump()
+
+    row = pd.DataFrame([customer_data])
     probability = float(state["model"].predict_proba(row)[0][1])
-    
-    log_prediction(customer, probability)
+    churn_prediction = probability >= THRESHOLD
+
+    log_prediction(
+        customer=customer_data,
+        probability=probability,
+        threshold=THRESHOLD,
+        churn=churn_prediction,
+    )
 
     return {
-        "churn": probability >= THRESHOLD,
+        "churn": churn_prediction,
         "probability": round(probability, 4),
         "threshold": THRESHOLD,
         "band": band(probability),
