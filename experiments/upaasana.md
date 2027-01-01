@@ -69,3 +69,13 @@ cost of contacting customers unnecessarily versus losing them.
 I did not encounter a blocking setup issue. All dependencies
 installed successfully. The test suite showed two dependency
 deprecation warnings, but all 20 tests passed.
+
+### Issue encountered
+
+I did not encounter a major environment setup error.
+However, during data inspection, I found 11 blank values
+in the TotalCharges column. I investigated these records
+and found that all 11 customers had zero tenure and had
+not churned. The cleaning code converted the blank values
+to missing values and filled them with 0.0 so that these
+records could be retained for training.
