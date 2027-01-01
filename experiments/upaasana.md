@@ -54,3 +54,18 @@ possible is the business priority.
 
 Why did ROC AUC remain almost unchanged even though accuracy,
 precision, and recall changed considerably?
+
+## Which model would I deploy?
+
+I would initially choose the balanced Logistic Regression model
+if identifying as many churners as possible is the priority.
+It caught 293 churners and missed 81, compared with 209 caught
+and 165 missed by my modified model. The modified model creates
+fewer false alarms, so the final choice depends on the business
+cost of contacting customers unnecessarily versus losing them.
+
+## Setup issues
+
+I did not encounter a blocking setup issue. All dependencies
+installed successfully. The test suite showed two dependency
+deprecation warnings, but all 20 tests passed.
