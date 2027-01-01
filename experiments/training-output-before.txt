@@ -1,0 +1,23 @@
+
+  model            logistic
+  trained on       5634 rows, tested on 1409
+
+  accuracy         73.8%
+  saying No always 73.5%   <- the number to beat
+  precision        50.4%   of those we flagged, this many really churned
+  recall           78.3%   of those who really churned, we caught this many
+  roc auc          0.842
+
+  caught 293 churners, missed 81
+  false alarms 288, correctly left alone 747
+
+  saved model.joblib and metrics.json
+              precision    recall  f1-score   support
+
+      stayed       0.90      0.72      0.80      1035
+     churned       0.50      0.78      0.61       374
+
+    accuracy                           0.74      1409
+   macro avg       0.70      0.75      0.71      1409
+weighted avg       0.80      0.74      0.75      1409
+
